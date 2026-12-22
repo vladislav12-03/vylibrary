@@ -112,9 +112,10 @@ footer button{padding:1px 8px}
 <script nonce="vylib" src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script nonce="vylib" src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script nonce="vylib">
-// Определяется само по адресу USER.github.io/REPO/. Для своего домена впиши вручную.
-const OWNER = location.hostname.split('.')[0];
-const REPO = location.pathname.split('/')[1] || location.hostname;
+// Документы всегда берутся из этого репозитория, на каком бы сервере ни открыли страницу
+const OWNER = 'vladislav12-03';
+const REPO = 'vylibrary';
+const BRANCH = 'main';
 const FOLDER = 'content';
 
 const $ = id => document.getElementById(id);
@@ -126,30 +127,25 @@ marked.use({renderer: {html: (raw) => {
 let files = [], shown = '';
 const open = new Set();
 const current = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
-const LOCAL = /^(localhost$|127\.|0\.0\.0\.0$|192\.168\.|10\.|\[::)/.test(location.hostname);
-const rawUrl = p => {
-  const path = `${FOLDER}/${p}`.split('/').map(encodeURIComponent).join('/');
-  return LOCAL ? new URL(path, location.href).href : `https://raw.githubusercontent.com/${OWNER}/${REPO}/HEAD/${path}`;
-};
+const encodePath = p => p.split('/').map(encodeURIComponent).join('/');
+const rawUrl = p => `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(`${FOLDER}/${p}`)}`;
 
-// python -m http.server отдаёт список папки обычной страницей со ссылками: обходим её
-async function scanLocal(dir = ''){
-  const res = await fetch(rawUrl(dir), {cache: 'no-store'});
-  if (!res.ok) throw 0;
-  const page = new DOMParser().parseFromString(await res.text(), 'text/html');
-  const found = await Promise.all([...page.querySelectorAll('a')].map(a => {
-    const name = decodeURIComponent(a.getAttribute('href'));
-    if (name.startsWith('.') || name.startsWith('/')) return [];
-    if (name.endsWith('/')) return scanLocal(dir + name);
-    return /\.md$/i.test(name) ? [{path: dir + name, sha: Date.now()}] : [];
-  }));
-  return found.flat();
+function apiError(res){
+  if (res.status === 403 || res.status === 429) {
+    const reset = Number(res.headers.get('x-ratelimit-reset'));
+    const when = reset ? ` after ${new Date(reset * 1000).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}` : ' later';
+    return `GitHub request limit reached. Try again${when}.`;
+  }
+  if (res.status === 404 || res.status === 409) return `Repository ${OWNER}/${REPO} or branch ${BRANCH} was not found. Check that it is public and not empty.`;
+  return `GitHub returned error ${res.status}. Try again later.`;
 }
 
 async function scanGitHub(){
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`);
-  if (!res.ok) throw 0;
-  return (await res.json()).tree
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`);
+  if (!res.ok) throw new Error(apiError(res));
+  const data = await res.json();
+  if (data.truncated) console.warn('GitHub truncated the file list: some documents are missing');
+  return data.tree
     .filter(f => f.type === 'blob' && f.path.startsWith(FOLDER + '/') && /\.md$/i.test(f.path))
     .map(f => ({path: f.path.slice(FOLDER.length + 1), sha: f.sha}))
     .filter(f => !f.path.split('/').some(part => part.startsWith('.')));
@@ -203,7 +199,7 @@ async function show(){
   if (key === shown) return;
   try {
     const url = rawUrl(file.path);
-    const res = await fetch(url, {cache: 'no-store'});
+    const res = await fetch(`${url}?v=${file.sha}`);
     if (!res.ok) throw 0;
     const text = await res.text();
     if (current() !== file.path) return;
@@ -213,7 +209,7 @@ async function show(){
       FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'dialog'],
       FORBID_ATTR: ['style', 'id', 'name', 'class']
     });
-    $('doc').querySelectorAll('img').forEach(i => i.src = new URL(i.getAttribute('src'), url));
+    $('doc').querySelectorAll('img[src]').forEach(i => i.src = new URL(i.getAttribute('src'), url));
     document.title = file.path.split('/').pop().replace(/\.md$/i, '');
     shown = key;
     const plain = $('doc').textContent.trim();
@@ -229,11 +225,13 @@ let last = 0;
 async function load(){
   last = Date.now();
   try {
-    files = await (LOCAL ? scanLocal() : scanGitHub());
+    files = await scanGitHub();
     if (files.length) return show();
-    shown = ''; drawList(); $('doc').textContent = 'There are no .md files in the content folder yet.';
-  } catch {
-    if (!files.length) $('doc').textContent = 'Couldn’t load the document list. Locally: start the server in the folder that holds index.html and content. On GitHub: check that the repository is public.';
+    shown = ''; drawList(); $('stats').hidden = true;
+    $('doc').textContent = `There are no .md files in the ${FOLDER} folder yet.`;
+  } catch (err) {
+    // при сбое обновления уже загруженный список остаётся на экране
+    if (!files.length) $('doc').textContent = err instanceof TypeError ? 'Couldn’t reach GitHub. Check your connection.' : err.message;
   }
 }
 

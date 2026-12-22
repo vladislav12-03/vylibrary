@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-vylib'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VY-library</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151515;--surface:#1C1D1F;--elevated:#292B2F;--ink:#E8EAED;--mute:#969BA3;--line:#34373C;--acc:#4DA3FF;--acc-light:#78C5FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Literata,Georgia,serif;display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:24px;background:var(--surface)}
+nav h1{font-size:22px;margin:0 0 16px}
+nav a{display:block;padding:6px 0;color:var(--mute);text-decoration:none;overflow-wrap:anywhere}
+nav a:hover{color:var(--acc-light)}
+nav a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline 2px var(--acc);text-underline-offset:6px}
+input{width:100%;font:inherit;font-size:15px;padding:6px 10px;margin-bottom:12px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:6px}
+main{padding:40px 24px;min-width:0}
+article{max-width:70ch}
+article a{color:var(--acc)}
+article a:hover,strong{color:var(--acc-light)}
+:focus-visible{outline:1px solid var(--acc);box-shadow:0 0 6px rgba(77,163,255,.5)}
+img{max-width:100%}
+pre,table{display:block;overflow-x:auto}
+pre{border:1px solid var(--line);border-radius:6px;padding:12px;font-size:14px;background:var(--surface)}
+th{background:var(--elevated)}
+hr{border:0;border-top:1px solid var(--line)}
+td,th{border:1px solid var(--line);padding:4px 10px}
+blockquote{margin-left:0;padding-left:16px;border-left:3px solid var(--acc);color:var(--mute);background:var(--surface)}
+@media(max-width:700px){body{display:block}nav{border-right:0;border-bottom:1px solid var(--line)}}
+nav{font-size:15px;overflow:auto;max-height:100vh;position:sticky;top:0}
+nav a,summary{padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+summary:hover{color:var(--acc-light)}
+details>div{margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}
+@media(max-width:700px){nav{position:static;max-height:50vh}}
+nav{padding:14px 8px;font:15px/28px system-ui,-apple-system,sans-serif}
+nav h1{font-size:15px;margin:0 8px 8px}
+nav input{font:14px/1.4 system-ui,sans-serif}
+nav a,summary{display:block;height:28px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;border-radius:6px;line-height:26px;color:var(--ink);list-style:none}
+summary::-webkit-details-marker{display:none}
+nav a::before,summary::before{display:inline-block;width:22px;text-align:center;margin-right:4px}
+summary::before{content:"";width:7px;height:7px;margin:0 12px 2px 6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+details[open]>summary::before{transform:rotate(45deg)}
+nav a::before{content:"⬇";color:var(--acc);font-weight:700}
+nav a:hover,summary:hover{background:var(--elevated);color:var(--ink)}
+nav a[aria-current]{background:var(--elevated);border-color:var(--acc);font-weight:400;text-decoration:none}
+details>div{margin-left:15px;padding-left:4px}
+nav a::before{content:"";width:13px;height:15px;margin:0 9px 0 5px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 15'%3E%3Cpath fill='%23519aba' d='M3.5 0h6v7H13l-6.5 8L0 7h3.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+footer{margin:24px 6px 0;font-size:12px;line-height:2;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:'JetBrains Mono',monospace}
+body.wide{grid-template-columns:1fr}
+body.wide nav{display:none}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:24px 28px;font:15px/1.6 system-ui,sans-serif;width:min(360px,90vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 12px;font-size:18px}
+dl{display:grid;grid-template-columns:52px 1fr;gap:8px}
+dd{margin:0}
+footer{position:fixed;left:0;bottom:0;width:300px;margin:0;padding:10px 8px;display:flex;align-items:center;gap:6px;white-space:nowrap;font:12px/24px system-ui,sans-serif;background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line)}
+footer button{padding:1px 8px}
+footer span{margin-left:auto}
+nav{padding-bottom:64px}
+main{padding-bottom:80px}
+@media(max-width:700px){footer{width:100%}}
+#side{position:fixed;z-index:2;top:12px;left:10px;width:32px;height:32px;padding:0}
+#side::before{content:"";display:block;width:16px;height:16px;margin:auto;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27%20d%3D%27M2%202h12v12H2zM6%202v12M11%206%209%208l2%202%27/%3E%3C/svg%3E") center/contain}
+nav h1{margin:0 0 14px 44px;font-size:16px;line-height:32px}
+body.wide main{padding-top:64px}
+.find{position:relative;margin-bottom:12px}
+.find::before{content:"";position:absolute;left:10px;top:10px;width:14px;height:14px;background:var(--mute);mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27%20d%3D%27M7%202a5%205%200%201%200%200%2010A5%205%200%200%200%207%202zM11%2011l3%203%27/%3E%3C/svg%3E") center/contain}
+.find input{margin:0;height:34px;padding:0 36px 0 32px}
+.find kbd{position:absolute;right:8px;top:6px;line-height:20px;font-size:12px;color:var(--mute)}
+nav a,summary{height:32px;line-height:30px}
+summary::after{content:none}
+summary{display:flex;align-items:center}
+summary::before{flex:none}
+summary span{overflow:hidden;text-overflow:ellipsis}
+summary i{flex:none;width:16px;height:16px;margin-right:8px;background:var(--mute);mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M1%203h5l1.5%202H15v9H1z%27/%3E%3C/svg%3E") center/contain}
+details[open]>summary i{mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M1%203h5l1.5%202H14v2H4l-3%206zM4.5%208H16l-3%206H1.5z%27/%3E%3C/svg%3E")}
+footer button{padding:1px 8px}
+#stats{position:fixed;right:0;bottom:0;padding:4px 12px;font:13px/22px system-ui,sans-serif;color:var(--mute);background:var(--surface);border:solid var(--line);border-width:1px 0 0 1px;border-radius:6px 0 0 0}
+@media(max-width:700px){#stats{bottom:46px}}
+</style>
+</head>
+<body>
+<button id="side" type="button" aria-label="Hide sidebar" aria-expanded="true"></button>
+<nav>
+  <h1>VY-library</h1>
+  <div class="find"><input id="q" type="search" placeholder="Go to file" aria-label="Go to file"><kbd>/</kbd></div>
+  <div id="list"></div>
+</nav>
+<div id="stats" hidden></div>
+<footer>
+  <button id="keys" type="button">Hotkeys <kbd>?</kbd></button>
+  <span>©VYteam — 2026</span>
+</footer>
+<main><article id="doc">Loading…</article></main>
+<dialog id="help" aria-label="Keyboard shortcuts">
+  <h2>Keyboard shortcuts</h2>
+  <dl>
+    <dt><kbd>/</kbd></dt><dd>Search files</dd>
+    <dt><kbd>J</kbd></dt><dd>Next file</dd>
+    <dt><kbd>K</kbd></dt><dd>Previous file</dd>
+    <dt><kbd>B</kbd></dt><dd>Hide or show the sidebar</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Clear search or close this window</dd>
+    <dt><kbd>?</kbd></dt><dd>Open this guide</dd>
+  </dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script nonce="vylib" src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script nonce="vylib" src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script nonce="vylib">
+// Определяется само по адресу USER.github.io/REPO/. Для своего домена впиши вручную.
+const OWNER = location.hostname.split('.')[0];
+const REPO = location.pathname.split('/')[1] || location.hostname;
+const FOLDER = 'content';
+
+const $ = id => document.getElementById(id);
+// любой HTML из документа показываем текстом, а не выполняем и не применяем
+marked.use({renderer: {html: (raw) => {
+  const safe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return raw.endsWith('\n') ? `<pre><code>${safe}</code></pre>` : safe;
+}}});
+let files = [], shown = '';
+const open = new Set();
+const current = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+const LOCAL = /^(localhost$|127\.|0\.0\.0\.0$|192\.168\.|10\.|\[::)/.test(location.hostname);
+const rawUrl = p => {
+  const path = `${FOLDER}/${p}`.split('/').map(encodeURIComponent).join('/');
+  return LOCAL ? new URL(path, location.href).href : `https://raw.githubusercontent.com/${OWNER}/${REPO}/HEAD/${path}`;
+};
+
+// python -m http.server отдаёт список папки обычной страницей со ссылками: обходим её
+async function scanLocal(dir = ''){
+  const res = await fetch(rawUrl(dir), {cache: 'no-store'});
+  if (!res.ok) throw 0;
+  const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const found = await Promise.all([...page.querySelectorAll('a')].map(a => {
+    const name = decodeURIComponent(a.getAttribute('href'));
+    if (name.startsWith('.') || name.startsWith('/')) return [];
+    if (name.endsWith('/')) return scanLocal(dir + name);
+    return /\.md$/i.test(name) ? [{path: dir + name, sha: Date.now()}] : [];
+  }));
+  return found.flat();
+}
+
+async function scanGitHub(){
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`);
+  if (!res.ok) throw 0;
+  return (await res.json()).tree
+    .filter(f => f.type === 'blob' && f.path.startsWith(FOLDER + '/') && /\.md$/i.test(f.path))
+    .map(f => ({path: f.path.slice(FOLDER.length + 1), sha: f.sha}))
+    .filter(f => !f.path.split('/').some(part => part.startsWith('.')));
+}
+
+function drawList(){
+  const q = $('q').value.toLowerCase();
+  const root = {dirs: new Map(), files: []};
+  for (const f of files.filter(f => f.path.toLowerCase().includes(q))) {
+    const parts = f.path.split('/');
+    let node = root;
+    for (const part of parts.slice(0, -1)) {
+      if (!node.dirs.has(part)) node.dirs.set(part, {dirs: new Map(), files: []});
+      node = node.dirs.get(part);
+    }
+    node.files.push({name: parts.at(-1), path: f.path});
+  }
+  const sort = (a, b) => a.localeCompare(b, 'ru', {numeric: true});
+  const build = (node, prefix) => [
+    ...[...node.dirs.keys()].sort(sort).map(name => {
+      const path = prefix + name + '/';
+      const d = document.createElement('details'), sum = document.createElement('summary'), box = document.createElement('div');
+      const label = document.createElement('span');
+      label.textContent = name;
+      sum.append(document.createElement('i'), label);
+      d.open = !!q || open.has(path);
+      sum.onclick = () => d.open ? open.delete(path) : open.add(path);
+      box.append(...build(node.dirs.get(name), path));
+      d.append(sum, box);
+      return d;
+    }),
+    ...node.files.sort((a, b) => sort(a.name, b.name)).map(f => {
+      const a = document.createElement('a');
+      a.href = '#' + encodeURIComponent(f.path);
+      a.textContent = f.name;
+      a.title = f.name;
+      if (current() === f.path) a.setAttribute('aria-current', 'page');
+      return a;
+    })
+  ];
+  $('list').replaceChildren(...build(root, ''));
+}
+
+async function show(){
+  if (!files.length) return;
+  const file = files.find(f => f.path === current()) || files.find(f => !f.path.includes('/')) || files[0];
+  if (file.path !== current()) history.replaceState(null, '', '#' + encodeURIComponent(file.path));
+  file.path.split('/').slice(0, -1).reduce((p, part) => { open.add(p + part + '/'); return p + part + '/'; }, '');
+  drawList();
+  const key = file.path + file.sha;
+  if (key === shown) return;
+  try {
+    const url = rawUrl(file.path);
+    const res = await fetch(url, {cache: 'no-store'});
+    if (!res.ok) throw 0;
+    const text = await res.text();
+    if (current() !== file.path) return;
+    const same = shown.startsWith(file.path);
+    $('doc').innerHTML = DOMPurify.sanitize(marked.parse(text), {
+      USE_PROFILES: {html: true},
+      FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'dialog'],
+      FORBID_ATTR: ['style', 'id', 'name', 'class']
+    });
+    $('doc').querySelectorAll('img').forEach(i => i.src = new URL(i.getAttribute('src'), url));
+    document.title = file.path.split('/').pop().replace(/\.md$/i, '');
+    shown = key;
+    const plain = $('doc').textContent.trim();
+    const words = (plain.match(/[\p{L}\p{N}]+(?:[’'_-][\p{L}\p{N}]+)*/gu) || []).length;
+    const n = v => v.toLocaleString('en-US');
+    $('stats').textContent = `${n(words)} ${words === 1 ? 'word' : 'words'}\u2003${n([...plain].length)} characters`;
+    $('stats').hidden = false;
+    if (!same) scrollTo(0, 0);
+  } catch { $('stats').hidden = true; shown = ''; $('doc').textContent = 'Couldn’t open the file. Reload the page.'; }
+}
+
+let last = 0;
+async function load(){
+  last = Date.now();
+  try {
+    files = await (LOCAL ? scanLocal() : scanGitHub());
+    if (files.length) return show();
+    shown = ''; drawList(); $('doc').textContent = 'There are no .md files in the content folder yet.';
+  } catch {
+    if (!files.length) $('doc').textContent = 'Couldn’t load the document list. Locally: start the server in the folder that holds index.html and content. On GitHub: check that the repository is public.';
+  }
+}
+
+// новые файлы: проверка раз в 5 минут и при возвращении на вкладку (лимит GitHub 60 запросов в час)
+const refresh = () => { if (!document.hidden && Date.now() - last > 60000) load(); };
+setInterval(() => { if (!document.hidden) load(); }, 300000);
+document.addEventListener('visibilitychange', refresh);
+$('q').oninput = drawList;
+onhashchange = show;
+load();
+
+$('keys').onclick = () => $('help').showModal();
+function toggleSide(){
+  const hidden = document.body.classList.toggle('wide');
+  $('side').ariaLabel = hidden ? 'Show sidebar' : 'Hide sidebar';
+  $('side').ariaExpanded = !hidden;
+}
+$('side').onclick = toggleSide;
+// e.code: shortcuts work on any keyboard layout
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $('help').open) return;
+  if (e.target === $('q')) {
+    if (e.code === 'Escape') { $('q').value = ''; drawList(); $('q').blur(); }
+    return;
+  }
+  if (e.code === 'Slash' && e.shiftKey) { e.preventDefault(); $('help').showModal(); }
+  else if (e.code === 'Slash') { e.preventDefault(); if (document.body.classList.contains('wide')) toggleSide(); $('q').focus(); }
+  else if (e.code === 'KeyB') toggleSide();
+  else if (e.code === 'Escape') { $('q').value = ''; drawList(); }
+  else if (e.code === 'KeyJ' || e.code === 'KeyK') {
+    const links = [...document.querySelectorAll('#list a')];
+    const i = links.findIndex(a => a.hasAttribute('aria-current'));
+    links[i + (e.code === 'KeyJ' ? 1 : -1)]?.click();
+  }
+});
+</script>
+</body>
+</html>

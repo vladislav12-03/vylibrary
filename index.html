@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="script-src 'nonce-vylib'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VY-library</title>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
@@ -82,9 +82,39 @@ details[open]>summary i{mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27h
 footer button{padding:1px 8px}
 #stats{position:fixed;right:0;bottom:0;padding:4px 12px;font:13px/22px system-ui,sans-serif;color:var(--mute);background:var(--surface);border:solid var(--line);border-width:1px 0 0 1px;border-radius:6px 0 0 0}
 @media(max-width:700px){#stats{bottom:46px}}
+#bar,#shade{display:none}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+body,body.wide{display:block;font-size:17px;-webkit-text-size-adjust:100%}
+body.menu{overflow:hidden}
+#bar{display:block;position:fixed;z-index:3;inset:0 0 auto;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 64px 0;text-align:center;font:600 16px/56px system-ui,sans-serif;background:var(--surface);border-bottom:1px solid var(--line)}
+#side{z-index:4;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:44px;height:44px;border:0}
+#side::before{width:20px;height:14px;mask:none;background:linear-gradient(var(--ink) 0 0) top/100% 2px,linear-gradient(var(--ink) 0 0) center/100% 2px,linear-gradient(var(--acc) 0 0) left bottom/65% 2px;background-repeat:no-repeat}
+nav,body.wide nav,footer{display:block;position:fixed;left:0;width:min(86vw,340px);transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+nav,body.wide nav{z-index:6;top:0;bottom:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 8px calc(72px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+footer{z-index:7;bottom:0;display:flex;padding:12px 16px calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+body.menu nav,body.menu footer{transform:none;visibility:visible}
+body.menu #shade{display:block;position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6)}
+#keys{display:none}
+footer span{margin:0}
+nav h1{margin:0 8px 12px;line-height:44px}
+.find kbd{display:none}
+.find::before{top:15px}
+.find input,nav input{height:44px;font-size:16px;padding-right:10px}
+nav a,summary{height:44px;line-height:42px;font-size:16px}
+details>div{margin-left:10px;padding-left:2px}
+main,body.wide main{padding:calc(72px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+article{overflow-wrap:break-word}
+article h1{font-size:28px;line-height:1.2}
+article h2{font-size:23px;line-height:1.25}
+article ul,article ol{padding-left:22px}
+#stats{left:0;bottom:0;text-align:center;border-width:1px 0 0;border-radius:0;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){nav,footer{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="bar">VY-library</div>
+<div id="shade"></div>
 <button id="side" type="button" aria-label="Hide sidebar" aria-expanded="true"></button>
 <nav>
   <h1>VY-library</h1>
@@ -244,21 +274,32 @@ onhashchange = show;
 load();
 
 $('keys').onclick = () => $('help').showModal();
-function toggleSide(){
-  const hidden = document.body.classList.toggle('wide');
-  $('side').ariaLabel = hidden ? 'Show sidebar' : 'Hide sidebar';
-  $('side').ariaExpanded = !hidden;
+const phone = matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');
+function syncSide(){
+  const visible = phone.matches ? document.body.classList.contains('menu') : !document.body.classList.contains('wide');
+  $('side').ariaLabel = visible ? 'Hide sidebar' : 'Show sidebar';
+  $('side').ariaExpanded = visible;
 }
+function toggleSide(){
+  document.body.classList.toggle(phone.matches ? 'menu' : 'wide');
+  syncSide();
+}
+function closeMenu(){ document.body.classList.remove('menu'); syncSide(); }
+$('shade').onclick = closeMenu;
+$('list').addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+phone.addEventListener('change', closeMenu);
+syncSide();
 $('side').onclick = toggleSide;
 // e.code: shortcuts work on any keyboard layout
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || $('help').open) return;
+  if (e.code === 'Escape') closeMenu();
   if (e.target === $('q')) {
     if (e.code === 'Escape') { $('q').value = ''; drawList(); $('q').blur(); }
     return;
   }
   if (e.code === 'Slash' && e.shiftKey) { e.preventDefault(); $('help').showModal(); }
-  else if (e.code === 'Slash') { e.preventDefault(); if (document.body.classList.contains('wide')) toggleSide(); $('q').focus(); }
+  else if (e.code === 'Slash') { e.preventDefault(); if ($('side').ariaExpanded === 'false') toggleSide(); $('q').focus(); }
   else if (e.code === 'KeyB') toggleSide();
   else if (e.code === 'Escape') { $('q').value = ''; drawList(); }
   else if (e.code === 'KeyJ' || e.code === 'KeyK') {
